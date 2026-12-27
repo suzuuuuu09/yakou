@@ -31,14 +31,15 @@
 
 ## 音を作り直す
 
-素材は suzu の指示で [audio-studio-mcp](https://github.com/kanaworksai-hue/audio-studio-mcp)（Stable Audio 3 small-sfx）を使い、手元の GPU で作った。旋律と和音は生成していない。`world.js` が決めた高さに、1打ずつの素材を再生速度で合わせている。
+素材は [audio-studio-mcp](https://github.com/kanaworksai-hue/audio-studio-mcp)（Stable Audio 3 `sm-sfx`）を使い、手元の GPU で作った。旋律と和音は生成していない。`world.js` が決めた高さに、1打ずつの素材を再生速度で合わせている。
 
-`sfx/catalog.json` を直し、リポジトリの直下で次を実行する。約1分で `samples.js` ができる。重みの取得は `suzuuuuu09/shigure-ui-clips` の `stream-clip` スキルと同じ。
+事前に `audio-studio-mcp setup --model sm-sfx` でモデルの重みを取得し、`ffmpeg` を用意したうえで `sfx/catalog.json` を直し、リポジトリの直下で次を実行する（約1分で `samples.js` ができる）。
 
 ```bash
-source ~/ghq/github.com/suzuuuuu09/shigure-ui-clips/.agents/skills/stream-clip/scripts/env.sh
-clip_gpu uv run -q sfx/make.py
+uv run -q sfx/make.py
 ```
+
+NixOS で GPU ライブラリを認識させる場合は、`LD_LIBRARY_PATH="/run/opengl-driver/lib:${NIX_LD_LIBRARY_PATH:-}" uv run -q sfx/make.py` とする。
 
 - 同じ GPU なら同じ中身ができる（2026-12-25 に2回作って確認）
 - `midi` は素材の実際の高さ。シードや指示文を変えたら測り直さないと、曲の音程がずれる
