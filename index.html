@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>夜行</title>
+<meta name="claude:search" content="夜汽車の窓辺に座って朝まで揺られる、音の出る作品。流れていく家や街の灯りが窓の中央を通るたびに音が鳴り、街の形がそのまま曲になる。曇った窓は指で拭け、息をかけるとまた曇る。Night train window, generative music, ambient soundscape, 作業用BGM。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Yomogi&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+  /* 明かりを落とした客車。画面のほとんどを窓にして、残りは黙っている壁にする。 */
+  :root {
+    color-scheme: dark;
+    --wall: #2a241c;
+    --shade: #17130e;
+    --metal: #98948a;
+    --ivory: #ece2ca;
+    --moss: #0b5a43;
+    --mikan: #e8710a;
+    --paper: #dce5d6;
+    --ink: #1b2a24;
+    --round: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+    --serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --dawn: 0;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  [hidden] { display: none !important; }
+
+  body {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 14px clamp(16px, 3vw, 44px) 12px;
+    overflow: hidden;
+    background:
+      linear-gradient(rgb(255 214 170 / calc(var(--dawn) * 0.3)), rgb(255 214 170 / calc(var(--dawn) * 0.16))),
+      linear-gradient(var(--shade), var(--wall) 45%, var(--shade));
+    color: var(--ivory);
+    font: 500 14px/1.5 var(--round);
+  }
+
+  /* 路線図 */
+  header { display: flex; align-items: center; gap: 22px; min-height: 40px; }
+  #next { flex: none; min-width: 8.5em; font-weight: 700; font-size: 16px; }
+  #route { flex: 1; display: flex; padding: 0 10px; list-style: none; }
+  #route li {
+    position: relative;
+    flex: 1;
+    padding-top: 17px;
+    min-height: 38px;
+    font-size: 12px;
+    white-space: nowrap;
+    color: rgb(236 226 202 / 0.62);
+  }
+  #route li:last-child { flex: 0 0 2.4em; }
+  #route li::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 3px;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--metal);
+    border-radius: 50%;
+    background: var(--shade);
+  }
+  #route li:not(:last-child)::after { content: ""; position: absolute; top: 7px; left: 10px; right: 0; height: 2px; background: #5c574c; }
+  #route .passed::before { background: var(--metal); }
+  #route .passed::after { background: var(--metal); }
+  #route .next { color: var(--ivory); font-weight: 700; }
+  #route .next::before { border-color: var(--mikan); background: var(--mikan); }
+
+  /* 窓 */
+  #window {
+    position: relative;
+    overflow: hidden;
+    border-radius: 30px;
+    background: #0a0d16;
+    box-shadow: 0 0 0 3px #4a463e, 0 0 0 11px var(--metal), 0 0 0 13px #55514a, 0 16px 34px 8px rgb(0 0 0 / 0.55);
+    margin: 13px;
+  }
+  #window canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  #window::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 5px 16px rgb(0 0 0 / 0.65); pointer-events: none; }
+
+  /* 切符 */
+  .card { position: absolute; left: 50%; bottom: clamp(18px, 9%, 84px); transform: translateX(-50%); width: min(340px, calc(100% - 28px)); }
+  .paper {
+    padding: 13px 18px 12px;
+    background:
+      repeating-linear-gradient(58deg, transparent 0 5px, rgb(11 90 67 / 0.09) 5px 6px),
+      repeating-linear-gradient(-58deg, transparent 0 5px, rgb(11 90 67 / 0.09) 5px 6px),
+      var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+    mask: radial-gradient(circle 9px at 100% 26%, transparent 98%, #000) no-repeat;
+  }
+  #ticket:not(.punched) .paper { mask: none; }
+  #ticket.punched { opacity: 0; transform: translate(-50%, 26px); transition: opacity 0.5s 0.35s, transform 0.5s 0.35s; }
+  .paper p { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+  .paper .way { justify-content: center; gap: 14px; padding: 5px 0 6px; font-size: 27px; font-weight: 700; line-height: 1.3; }
+  .paper .way i { font-style: normal; font-size: 14px; color: #b8372a; }
+  .paper .way b:last-child { color: #b8372a; }
+  .paper label { font-size: 13px; }
+  #number { width: 4.6ch; padding: 0 2px; border: 0; border-bottom: 1px dotted var(--ink); background: none; color: inherit; font: 700 16px var(--serif); font-variant-numeric: tabular-nums; text-align: right; appearance: textfield; }
+  #number::-webkit-inner-spin-button { display: none; }
+  .go { display: block; width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius: 3px; background: var(--mikan); color: #1d0f02; font: 900 16px var(--round); cursor: pointer; }
+  .go:hover { background: #ff8a22; }
+  #arrival .stops { flex-wrap: wrap; justify-content: flex-start; gap: 2px 1em; padding: 7px 0 9px; font-size: 15px; }
+
+  /* 窓台 */
+  footer { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; min-height: 78px; padding: 6px 12px 0; border-top: 3px solid #6b665b; background: linear-gradient(rgb(255 240 210 / 0.1), transparent 60%); }
+  #mikan { width: 74px; height: 74px; padding: 0; border: 0; background: none; cursor: pointer; }
+  #mikan svg { width: 100%; height: 100%; filter: drop-shadow(0 7px 5px rgb(0 0 0 / 0.5)); transition: transform 0.2s; }
+  #mikan:hover svg { transform: translateY(-3px); }
+  #caption { min-height: 1.7em; font: 500 clamp(16px, 1.6vw, 20px)/1.7 var(--serif); text-align: center; text-wrap: balance; opacity: 0; transition: opacity 1.1s; }
+  #caption.shown { opacity: 1; }
+  .hands { display: flex; gap: 8px; }
+  .hands button { padding: 9px 13px; border: 1px solid rgb(236 226 202 / 0.4); border-radius: 3px; background: rgb(0 0 0 / 0.22); color: var(--ivory); font: 500 14px var(--round); white-space: nowrap; cursor: pointer; }
+  .hands button:hover { border-color: var(--ivory); }
+  body:not(.riding) #doze { opacity: 0.4; pointer-events: none; }
+  :focus-visible { outline: 3px solid var(--mikan); outline-offset: 3px; }
+
+  /* まぶた */
+  .lid { position: fixed; z-index: 9; left: -10%; right: -10%; height: 62%; background: #060504; pointer-events: none; transition: transform 1.3s cubic-bezier(0.5, 0, 0.3, 1); }
+  .lid.top { top: 0; border-radius: 0 0 50% 50% / 0 0 22% 22%; transform: translateY(-102%); }
+  .lid.bottom { bottom: 0; border-radius: 50% 50% 0 0 / 22% 22% 0 0; transform: translateY(102%); }
+  .asleep .lid { transform: none; }
+
+  @media (max-width: 760px) {
+    body { gap: 6px; padding: 10px 16px 10px; }
+    header { gap: 12px; }
+    #next { min-width: 0; font-size: 14px; }
+    #route li { min-height: 16px; font-size: 0; }
+    #route li:last-child { flex-basis: 10px; }
+    #window { margin: 12px 9px; border-radius: 22px; }
+    footer { grid-template-columns: auto 1fr; gap: 6px 12px; }
+    #caption { grid-column: 1 / -1; grid-row: 1; min-height: 3.4em; display: grid; place-items: center; }
+    #mikan { width: 58px; height: 58px; }
+    .hands { justify-content: flex-end; }
+    .hands button { padding: 10px 10px; font-size: 13px; }
+  }
+  @media (max-height: 520px) {
+    header { display: none; }
+    body { grid-template-rows: minmax(0, 1fr) auto; }
+    footer { min-height: 52px; }
+    #mikan { width: 48px; height: 48px; }
+    .card { bottom: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lid, #mikan svg { transition-duration: 0.01s; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div id="next"></div>
+    <ol id="route" aria-label="停まる駅"></ol>
+  </header>
+
+  <main id="window">
+    <canvas id="glass" role="img" aria-label="夜汽車の窓。曇ったところは指で拭ける"></canvas>
+
+    <form id="ticket" class="card">
+      <div class="paper">
+        <p><span id="date"></span><label for="number">券番 <input id="number" type="number" min="0" max="9999" inputmode="numeric"></label></p>
+        <p class="way"><b id="from"></b><i>から</i><b>朝</b></p>
+        <p><span>夜行 普通列車</span><span>途中下車はできません</span></p>
+      </div>
+      <button class="go" type="submit">乗る</button>
+    </form>
+
+    <section id="arrival" class="card" hidden>
+      <div class="paper">
+        <p>通ってきた駅</p>
+        <p id="stops" class="stops"></p>
+        <p><span>窓を通った灯り</span><b id="count"></b></p>
+      </div>
+      <button id="again" class="go" type="button">つぎの夜に乗る</button>
+    </section>
+  </main>
+
+  <footer>
+    <button id="mikan" type="button"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
+    <p id="caption" aria-live="polite"></p>
+    <div class="hands">
+      <button id="breathe" type="button">息をかける</button>
+      <button id="doze" type="button">うたた寝</button>
+      <button id="mute" type="button" aria-pressed="true">音を消す</button>
+    </div>
+  </footer>
+
+  <div class="lid top"></div>
+  <div class="lid bottom"></div>
+
+  <script src="world.js"></script>
+  <script src="scene.js"></script>
+  <script src="glass.js"></script>
+  <script src="samples.js"></script>
+  <script src="sound.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
