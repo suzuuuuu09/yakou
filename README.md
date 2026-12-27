@@ -33,10 +33,10 @@
 
 素材は suzu の指示で [audio-studio-mcp](https://github.com/kanaworksai-hue/audio-studio-mcp)（Stable Audio 3 small-sfx）を使い、手元の GPU で作った。旋律と和音は生成していない。`world.js` が決めた高さに、1打ずつの素材を再生速度で合わせている。
 
-`sfx/catalog.json` を直し、リポジトリの直下で次を実行する。約1分で `samples.js` ができる。重みの取得は `suzuuuuu09/work` の `stream-clip` スキルと同じ。
+`sfx/catalog.json` を直し、リポジトリの直下で次を実行する。約1分で `samples.js` ができる。重みの取得は `suzuuuuu09/shigure-ui-clips` の `stream-clip` スキルと同じ。
 
 ```bash
-source ~/ghq/github.com/suzuuuuu09/work/.agents/skills/stream-clip/scripts/env.sh
+source ~/ghq/github.com/suzuuuuu09/shigure-ui-clips/.agents/skills/stream-clip/scripts/env.sh
 clip_gpu uv run -q sfx/make.py
 ```
 
